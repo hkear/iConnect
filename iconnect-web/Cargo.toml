@@ -1,6 +1,6 @@
 [package]
 name = "iconnect-web"
-version = "1.1.2"
+version = "1.2.0"
 edition.workspace = true
 description = "iConnect Web management server with device approval"
 

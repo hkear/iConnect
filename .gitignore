@@ -32,3 +32,6 @@ reasonix.toml
 # DevEco Studio (HarmonyOS) build cache
 .hvigor/
 .idea/
+
+# 本地构建 wrapper(zig 路径含本机用户目录,不入库)
+zig-wrap.py

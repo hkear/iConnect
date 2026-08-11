@@ -23,6 +23,14 @@
 - `deploy/build-android.sh` 支持 `check / debug / release` 三种模式
 - Android 交叉编译通过 target 专属环境变量配置(NDK clang.exe 直连)
 
+### Linux / OpenWrt 安装包发布 (2026-08-11)
+
+- 新增三个安装包,版本统一为 v1.2.0,与 Android 客户端一致:
+  - `iconnect-server-v1.2.0-x86_64.tar.gz`(服务端,含 Web 管理面板 embed)
+  - `iconnect-client-v1.2.0-x86_64.tar.gz`(Linux 客户端)
+  - `iconnect-client-v1.2.0-aarch64.tar.gz`(OpenWrt / ARM 客户端)
+- 全部 musl 静态链接 + stripped,单文件部署,安装脚本支持 OpenWrt / Debian / Ubuntu / CentOS
+
 ## v1.1.2 (2026-06-30)
 
 - 修复合并冲突,重新打包安装包
