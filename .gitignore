@@ -28,3 +28,7 @@ android/app/src/main/jniLibs/
 # Reasonix (local AI assistant data, not for public repo)
 .reasonix/
 reasonix.toml
+
+# DevEco Studio (HarmonyOS) build cache
+.hvigor/
+.idea/
