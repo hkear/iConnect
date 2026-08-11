@@ -26,9 +26,15 @@ MODE="${1:-debug}"
 shift || true
 case "$MODE" in
   check)  cargo check  -p iconnectd --target aarch64-linux-android --no-default-features --features "$FEATURES" "$@" ;;
-  release) cargo build -p iconnectd --target aarch64-linux-android --release --no-default-features --features "$FEATURES" "$@" ;;
-  *)      cargo build -p iconnectd --target aarch64-linux-android --no-default-features --features "$FEATURES" "$@" ;;
+  release)
+    # 用 android-release profile(panic=unwind,避免内核 panic 崩掉整个 App)
+    cargo build -p iconnectd --target aarch64-linux-android --profile android-release --no-default-features --features "$FEATURES" "$@"
+    OUT="target/aarch64-linux-android/android-release/libiconnectd.so"
+    ;;
+  *)      cargo build -p iconnectd --target aarch64-linux-android --no-default-features --features "$FEATURES" "$@"
+    OUT="target/aarch64-linux-android/debug/libiconnectd.so"
+    ;;
 esac
 
 echo ""
-echo "产出: target/aarch64-linux-android/$([ "$MODE" = release ] && echo release || echo debug)/iconnectd"
+echo "产出: $OUT"

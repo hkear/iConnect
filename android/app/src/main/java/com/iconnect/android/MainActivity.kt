@@ -22,6 +22,7 @@ class MainActivity : Activity() {
     private lateinit var etNetworkSecret: EditText
     private lateinit var etVirtualIp: EditText
     private lateinit var etProxyCidrs: EditText
+    private lateinit var btnPaste: Button
     private lateinit var btnConnect: Button
     private lateinit var tvStatus: TextView
 
@@ -43,6 +44,7 @@ class MainActivity : Activity() {
         etNetworkSecret = findViewById(R.id.etNetworkSecret)
         etVirtualIp = findViewById(R.id.etVirtualIp)
         etProxyCidrs = findViewById(R.id.etProxyCidrs)
+        btnPaste = findViewById(R.id.btnPaste)
         btnConnect = findViewById(R.id.btnConnect)
         tvStatus = findViewById(R.id.tvStatus)
 
@@ -54,6 +56,10 @@ class MainActivity : Activity() {
         etVirtualIp.setText(saved.virtualIp)
         etProxyCidrs.setText(saved.proxyCidrs)
 
+        btnPaste.setOnClickListener {
+            pasteConnInfo()
+        }
+
         btnConnect.setOnClickListener {
             if (NativeCore.isRunning()) {
                 disconnect()
@@ -62,6 +68,28 @@ class MainActivity : Activity() {
             }
         }
         refreshStatus()
+    }
+
+    /** 从剪贴板粘贴连接信息(OpenWrt 启动参数或 TOML),自动解析填入。 */
+    private fun pasteConnInfo() {
+        val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val clip = cm.primaryClip
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString() ?: ""
+        if (text.isBlank()) {
+            Toast.makeText(this, R.string.toast_paste_fail, Toast.LENGTH_LONG).show()
+            return
+        }
+        val parsed = parseConnInfo(text)
+        var matched = false
+        parsed["server_ip"]?.let { etServerIp.setText(it); matched = true }
+        parsed["server_port"]?.let { etServerPort.setText(it) }
+        parsed["network_name"]?.let { etNetworkName.setText(it) }
+        parsed["network_secret"]?.let { etNetworkSecret.setText(it) }
+        if (matched) {
+            Toast.makeText(this, R.string.toast_paste_ok, Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, R.string.toast_paste_fail, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun connect() {

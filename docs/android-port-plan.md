@@ -241,3 +241,37 @@ VPN 授权弹窗无法自动化,需真机手动:
 
 **可选优化**:release 构建(需 llvm-strip 精简 .so,当前 482MB 主要是 debug 符号)。
 
+---
+
+## 九、阶段 3:Release 发布与修复(2026-08-11)
+
+### Release 构建
+
+- **体积**:debug 482MB → **release 18.7MB**(`android-release` profile + strip)
+- **签名**:release 使用 debug 签名(测试发布),`apksigner verify` 通过
+- 产物:`android/app/build/outputs/apk/release/iConnect-android-v1.2.0-arm64-v8a.apk`
+
+### 关键修复(发布前)
+
+1. **`[profile.release] panic = "abort"` 会崩掉整个 App**:
+   Linux 服务端 abort 合理,但 Android 内核内嵌于 App,panic 必须 unwind
+   (否则一次内核 panic 直接终止整个应用)。新增独立 profile:
+   ```toml
+   [profile.android-release]
+   inherits = "release"
+   panic = "unwind"
+   strip = true
+   ```
+   `deploy/build-android.sh release` 改用 `--profile android-release`。
+2. **cargo config 的 `${NDK_HOME}` 不展开**(当作相对路径):
+   改为构建脚本 export target 专属环境变量:
+   `CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER` + `..._RUSTFLAGS`。
+3. **连接信息便捷获取**:App 新增「粘贴连接信息自动填写」——
+   复制 OpenWrt 的 `cat /etc/init.d/iconnect` 输出,自动解析
+   `--network-name / --network-secret / tcp://ip:port` 填入表单。
+
+### 文档
+
+- `README.md` / `README_en.md`:Android 章节新增「快速获取连接信息」
+- 新建 `changelog.md`:版本记录
+

@@ -11,6 +11,9 @@
     <string name="hint_network_secret">与服务器一致的组网密钥</string>
     <string name="action_connect">连接</string>
     <string name="action_disconnect">断开连接</string>
+    <string name="action_paste_conn">粘贴连接信息自动填写</string>
+    <string name="toast_paste_ok">已自动填写连接信息</string>
+    <string name="toast_paste_fail">未识别到连接信息,请复制 OpenWrt 上 /etc/init.d/iconnect 的内容</string>
     <string name="status_connected">状态:已连接</string>
     <string name="status_disconnected">状态:未连接</string>
 </resources>

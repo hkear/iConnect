@@ -186,6 +186,20 @@ Download `iConnect-android-<version>-arm64-v8a.apk` from
 3. On success, the assigned virtual IP is shown; you can now reach other nodes
    (e.g. `ping 10.0.0.2`)
 
+### Quick Import of Connection Info
+
+Connection info (server IP, network name, secret) can be grabbed from an already-deployed OpenWrt device:
+
+```bash
+# SSH into any OpenWrt device in the mesh, view the iConnect startup args
+cat /etc/init.d/iconnect
+# or view the running args
+ps w | grep iconnectd | grep -v grep
+```
+
+Copy the output, then tap **"Paste connection info"** in the app — the server
+address, network name and secret are parsed and filled in automatically.
+
 ### Build from source
 
 ```bash

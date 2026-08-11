@@ -65,9 +65,50 @@ object ConfigStore {
 }
 
 /**
- * 生成内核 TOML 配置(与 iconnectd/common/config.rs 的 Config 结构对应,
- * 字段参考 config.rs 测试样例 full_example_test)。
+ * 解析粘贴的连接信息文本,自动填入表单。
+ *
+ * 支持两种格式:
+ * 1. OpenWrt 上 `cat /etc/init.d/iconnect` 或启动命令:
+ *    `iconnectd --network-name cmcc --network-secret xxxx --server 1.2.3.4 --port 1993`
+ *    或 `--peers tcp://1.2.3.4:1993`
+ * 2. TOML 配置片段:
+ *    `network_name = "cmcc"` / `network_secret = "xxxx"` / `uri = "tcp://1.2.3.4:1993"`
  */
+fun parseConnInfo(text: String): Map<String, String> {
+    val result = mutableMapOf<String, String>()
+
+    // 组网名称:--network-name xxx / network_name = "xxx"
+    Regex("""--network-name\s+([^\s-]+)""").find(text)?.let {
+        result["network_name"] = it.groupValues[1]
+    }
+    Regex("""network_name\s*=\s*"([^"]*)"""").find(text)?.let {
+        result["network_name"] = it.groupValues[1]
+    }
+
+    // 组网密钥:--network-secret xxx / network_secret = "xxx"
+    Regex("""--network-secret\s+([^\s-]+)""").find(text)?.let {
+        result["network_secret"] = it.groupValues[1]
+    }
+    Regex("""network_secret\s*=\s*"([^"]*)"""").find(text)?.let {
+        result["network_secret"] = it.groupValues[1]
+    }
+
+    // 服务器地址:
+    // tcp://1.2.3.4:1993 / --peers tcp://1.2.3.4:1993 / uri = "tcp://1.2.3.4:1993"
+    Regex("""tcp://([\w.\-]+):(\d+)""").find(text)?.let {
+        result["server_ip"] = it.groupValues[1]
+        result["server_port"] = it.groupValues[2]
+    }
+    // --server 1.2.3.4 / server_ip = "1.2.3.4"
+    Regex("""--server\s+([\w.\-]+)""").find(text)?.let {
+        result["server_ip"] = it.groupValues[1]
+    }
+    // --port 1993
+    Regex("""--port\s+(\d+)""").find(text)?.let {
+        result["server_port"] = it.groupValues[1]
+    }
+    return result
+}
 object TomlBuilder {
     /** TOML 字符串值转义(双引号/反斜杠)。 */
     private fun esc(s: String): String =

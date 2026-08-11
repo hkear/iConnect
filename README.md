@@ -170,6 +170,20 @@ Android 客户端基于 Rust 内核 + JNI 集成 + VpnService 实现，无需 ro
 2. 点击 **连接**，同意系统 VPN 授权
 3. 连接成功后在状态栏显示分配的虚拟 IP，即可访问组网内其他节点（如 `ping 10.0.0.2`）
 
+### 快速获取连接信息
+
+连接信息（服务器 IP、组网名称、密钥）可从已部署的 OpenWrt 设备一键获取：
+
+```bash
+# SSH 登录任一已组网的 OpenWrt 设备，查看 iConnect 启动参数
+cat /etc/init.d/iconnect
+# 或查看运行参数
+ps w | grep iconnectd | grep -v grep
+```
+
+复制输出内容，在 App 中点击 **「粘贴连接信息自动填写」**，即可自动解析出
+服务器地址、组网名称与密钥并填入表单。
+
 ### 自行构建
 
 ```bash

@@ -20,3 +20,9 @@ lto = true
 codegen-units = 1
 opt-level = 3
 strip = true
+
+# Android 专用 release:内核内嵌于 App,panic 必须 unwind(abort 会崩掉整个 App)
+[profile.android-release]
+inherits = "release"
+panic = "unwind"
+strip = true
