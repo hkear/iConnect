@@ -1,5 +1,8 @@
 # iConnect — 异地内网组网系统
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
+
+
 纯中心化转发的异地虚拟局域网组网工具。所有设备流量经由 Core 服务端中转，无需 P2P 打洞，适配多层 NAT / 弱网 / 端口封锁环境。
 
 ## 架构
@@ -223,3 +226,7 @@ iconnect-cli route list
 ## 许可证
 
 基于 EasyTier v2.6.4 二次开发，继承原项目 MPL-2.0 许可证。
+
+## License
+
+This project is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
